@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Status</title>
+<meta name="description" content="Surveillez l'état et les performances de votre API en temps réel.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111215" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="head">
+    <div>
+      <div class="title">
+        <img class="logo" src="assets/logo.svg" alt="" width="32" height="32">
+        <h1>API Status</h1>
+      </div>
+      <p class="sub">Surveillez l'état et les performances de votre API en temps réel.</p>
+      <p class="last">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>
+        <span id="lastCheck">Dernière vérification : en cours…</span>
+      </p>
+    </div>
+    <div class="badge" id="badge" data-state="idle" role="status">
+      <span class="dot" aria-hidden="true"></span><span id="badgeText">Vérification…</span>
+    </div>
+  </header>
+
+  <section class="ctl" id="ctl" data-phase="idle" data-result="" aria-label="Vérification de l'API">
+    <div class="ctl-prog" aria-hidden="true"></div>
+    <div class="ctl-info">
+      <p class="ctl-status">
+        <span class="ph ph-idle" aria-hidden="true"></span>
+        <span class="ph ph-spin spin" aria-hidden="true"></span>
+        <svg class="ph ph-ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>
+        <svg class="ph ph-warn" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v6M8 12.5h.01"/></svg>
+        <svg class="ph ph-bad" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+        <span id="ctlText" aria-live="polite">En attente</span>
+        <span class="more" id="ctlMore"></span>
+      </p>
+    </div>
+    <button class="btn" id="btn" type="button" aria-disabled="false">
+      <span class="spin" aria-hidden="true"></span><span id="btnLabel">Vérifier l'API</span>
+    </button>
+  </section>
+
+  <div class="alert" id="alert" role="alert" hidden>
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8l6.3 11H1.7z"/><path d="M8 6.5v3M8 11.6h.01"/></svg>
+    <p><strong id="alertTitle"></strong> <span id="alertText"></span></p>
+  </div>
+
+  <section class="stats" aria-label="Indicateurs">
+    <article class="stat">
+      <h2 class="stat-title"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="4.5" rx="1.2"/><rect x="2" y="9" width="12" height="4.5" rx="1.2"/><path d="M4.8 4.75h.01M4.8 11.25h.01"/></svg>Code HTTP</h2>
+      <p class="stat-value" id="vHttp">–</p>
+      <p class="stat-meta" id="mHttp">En attente de mesure</p>
+    </article>
+    <article class="stat">
+      <h2 class="stat-title"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/></svg>Applications</h2>
+      <p class="stat-value" id="vApps">–</p>
+      <p class="stat-meta" id="mApps">En attente de mesure</p>
+    </article>
+    <article class="stat">
+      <h2 class="stat-title"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 8h3l2-5 3 10 2-5h3"/></svg>Disponibilité</h2>
+      <p class="stat-value" id="vUp">–</p>
+      <p class="stat-meta" id="mUp">En attente de mesure</p>
+      <div class="stat-track" aria-hidden="true"><div class="stat-fill" id="upFill"></div></div>
+    </article>
+    <article class="stat">
+      <h2 class="stat-title"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8.5" r="5.5"/><path d="M8 5.8v2.9l1.8 1.1M6 1.5h4"/></svg>Latence</h2>
+      <p class="stat-value" id="vLat">–</p>
+      <p class="stat-meta" id="mLat">En attente de mesure</p>
+    </article>
+  </section>
+
+  <section class="panel" aria-labelledby="chartTitle">
+    <div class="panel-head">
+      <div>
+        <h2 id="chartTitle">Temps de réponse</h2>
+        <p class="muted">Évolution de la latence au fil du temps.</p>
+      </div>
+      <div class="seg" role="group" aria-label="Période du graphique" id="seg">
+        <button type="button" data-p="1h" aria-pressed="true">1H</button>
+        <button type="button" data-p="6h" aria-pressed="false">6H</button>
+        <button type="button" data-p="24h" aria-pressed="false">24H</button>
+        <button type="button" data-p="7d" aria-pressed="false">7J</button>
+      </div>
+    </div>
+
+    <div class="readout">
+      <div>
+        <p class="rd-value" id="rdValue">–</p>
+        <p class="rd-meta" id="rdMeta"></p>
+      </div>
+      <div class="avg">
+        <p class="rd-value sm" id="avg">–</p>
+        <p class="rd-meta" id="avgLabel">Moyenne sur 1&nbsp;h</p>
+      </div>
+    </div>
+
+    <div class="chart" id="chart" tabindex="0" role="group" aria-label="Graphique de la latence">
+      <svg id="chartSvg" aria-hidden="true"></svg>
+      <div class="tip" id="tip" hidden></div>
+      <p class="chart-empty" id="chartEmpty" hidden></p>
+    </div>
+  </section>
+
+  <footer class="foot">Nathan FRAYSSE © redfoxou.dev</footer>
+</main>
+
+<noscript><p style="padding:24px;text-align:center">JavaScript est nécessaire pour afficher le statut de l'API.</p></noscript>
+
+<script src="js/app.js"></script>
+</body>
+</html>
